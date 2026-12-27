@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>リアル餅つきギミック ガイド</title>
+<meta name="description" content="miyaBase リアル餅つきギミックの導入方法と遊び方">
+<link rel="icon" href="img/miyaBase-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700&family=Noto+Sans+JP:wght@300;400;600;700&display=swap">
+<style>
+/* miyaBase design system: black and white only, no accent colour, no shadows, square corners.
+   Layout: PC is a sticky contents column on the left and a reading column of about 40 Japanese characters.
+   Phone is one column under a sticky bar naming the current section, which opens the contents.
+   Same shell as the リアルカクテルギミック guide. */
+:root{
+  --black:#0a0a0a; --white:#fafafa;
+  --paper:#fafafa; --surface-raised:#ededed; --ink:#0a0a0a; --ink-muted:#5c5c5c;
+  --line:#d4d4d4; --line-strong:#8f8f8f; --focus:var(--ink);
+  --logo-light:block; --logo-dark:none;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px; --space-12:48px;
+  --radius-none:0; --radius-sm:4px; --radius-full:9999px;
+  --font-sans:"Nunito Sans","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --font-code:ui-monospace,Menlo,Consolas,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --bar-h:52px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0a0a0a; --surface-raised:#1c1c1c; --ink:#fafafa; --ink-muted:#a3a3a3;
+    --line:#3d3d3d; --line-strong:#6b6b6b;
+    --logo-light:none; --logo-dark:block;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0a0a0a; --surface-raised:#1c1c1c; --ink:#fafafa; --ink-muted:#a3a3a3;
+  --line:#3d3d3d; --line-strong:#6b6b6b;
+  --logo-light:none; --logo-dark:block;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;font-size:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);
+  font-size:.9375rem;line-height:1.5rem;font-weight:400;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;touch-action:manipulation}
+@media (hover:hover) and (pointer:fine){a:hover{text-decoration-thickness:2px}}
+a:focus-visible,summary:focus-visible,input:focus-visible,.mb-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* ---- components (from the miyaBase bundle) */
+.mb-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:40px;padding:0 var(--space-4);
+  font:inherit;font-size:14px;line-height:20px;font-weight:600;text-decoration:none;border:1px solid var(--line-strong);
+  border-radius:var(--radius-none);background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation}
+@media (hover:hover) and (pointer:fine){.mb-btn:hover{background:var(--surface-raised)}}
+.mb-btn:active{background:var(--surface-raised)}
+.mb-tag{display:inline-block;box-sizing:border-box;padding:var(--space-1) var(--space-2);font-size:.75rem;line-height:1rem;font-weight:600;
+  letter-spacing:.04em;border:1px solid var(--line-strong);border-radius:var(--radius-sm);color:var(--ink);white-space:nowrap}
+.mb-tag-solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.mb-tag-subtle{background:var(--surface-raised);border-color:var(--surface-raised)}
+
+/* ---- layout */
+.wrap{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:13rem minmax(0,1fr);gap:var(--space-12);padding-block:var(--space-12) 96px}
+main{min-width:0;max-width:720px}
+.logo{margin:0 0 var(--space-12)}
+.logo img{height:40px;width:auto;max-width:none}
+.logo .logo-l{display:var(--logo-light)}
+.logo .logo-d{display:var(--logo-dark)}
+
+/* ---- contents (PC): sticky, the current section in ink with an ink rule */
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--space-6));align-self:start;
+  max-height:calc(100vh - 48px);overflow-y:auto;overscroll-behavior:contain;padding-right:var(--space-1)}
+nav.toc>p{font-size:.75rem;line-height:1rem;font-weight:600;letter-spacing:.04em;margin:0 0 var(--space-3);color:var(--ink)}
+.toc-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.toc-list li.part{margin:var(--space-6) 0 var(--space-2);font-size:.75rem;line-height:1rem;letter-spacing:.04em;color:var(--ink-muted);font-weight:600}
+.toc-list li.part:first-child{margin-top:0}
+.toc-list a{color:var(--ink-muted);text-decoration:none;display:block;font-size:.8125rem;line-height:1.25rem;
+  padding:var(--space-1) 0 var(--space-1) var(--space-3);border-left:2px solid var(--line);
+  transition:color 150ms ease,border-color 150ms ease;user-select:none;-webkit-user-select:none}
+.toc-list a[aria-current="true"]{color:var(--ink);border-left-color:var(--ink);font-weight:600}
+@media (hover:hover) and (pointer:fine){.toc-list a:hover{color:var(--ink)}}
+
+/* ---- contents (phone): a bar that names where you are and opens the list */
+.mbar{display:none}
+@media (max-width:860px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-block:0 64px}
+  nav.toc{display:none}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+  .mbar{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+    margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * max(16px,env(safe-area-inset-right,0px)));
+    background:var(--paper);border-bottom:1px solid var(--line)}
+  .mbar summary{list-style:none;display:flex;align-items:center;gap:var(--space-3);min-height:var(--bar-h);cursor:pointer;
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+    user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .mbar summary::-webkit-details-marker{display:none}
+  .mbar summary:active{background:var(--surface-raised)}
+  .mbar .k{font-size:.75rem;line-height:1rem;letter-spacing:.04em;color:var(--ink-muted);font-weight:600;flex:none}
+  .mbar .cur{flex:1;min-width:0;font-weight:600;font-size:.9375rem;line-height:1.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbar .chev{flex:none;width:10px;height:10px;border-right:2px solid var(--ink-muted);border-bottom:2px solid var(--ink-muted);
+    transform:translateY(-3px) rotate(45deg);transition:transform 200ms var(--ease-out)}
+  .mbar[open] .chev{transform:translateY(2px) rotate(-135deg)}
+  .mbar .sheet{max-height:min(70vh,520px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);
+    padding:var(--space-4) max(16px,env(safe-area-inset-right,0px)) var(--space-4) max(16px,env(safe-area-inset-left,0px));background:var(--paper)}
+  .mbar[open] .sheet{animation:sheet-in 200ms var(--ease-out)}
+  .mbar .toc-list a{font-size:.9375rem;line-height:1.5rem;padding-block:var(--space-2)}
+  main{padding-top:var(--space-8)}
+  main h2,main h3,main header.hero{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 12px)}
+}
+@keyframes sheet-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mbar[open] .sheet{animation:fade-in 150ms ease}.mbar .chev,.toc-list a{transition:none}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+
+/* ---- type: display / heading / subheading / body / small / label only */
+h1,h2,h3{text-wrap:balance;color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-6);padding:0}
+header.hero h1{font-size:clamp(1.875rem,1.1rem + 3.4vw,3rem);line-height:1.1667;font-weight:700;margin:0;letter-spacing:0;word-break:keep-all;overflow-wrap:anywhere}
+header.hero h1 .light{font-weight:300}
+header.hero .tagline{font-size:1.25rem;line-height:1.75rem;font-weight:600;margin:var(--space-4) 0 0}
+header.hero .lead{margin:var(--space-4) 0 0}
+header.hero .stamp{margin:var(--space-3) 0 0}
+.small{font-size:.8125rem;line-height:1.25rem;color:var(--ink-muted)}
+.route{margin:var(--space-8) 0 0}
+.route p{margin:0 0 var(--space-3)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+header.hero figure{margin-top:var(--space-8)}
+h2{font-size:1.75rem;line-height:2.25rem;font-weight:700;margin:var(--space-12) 0 var(--space-4);scroll-margin-top:20px}
+h3{font-size:1.25rem;line-height:1.75rem;font-weight:600;margin:var(--space-8) 0 var(--space-2);scroll-margin-top:20px}
+@media (max-width:640px){h2{font-size:1.5rem;line-height:2rem}}
+p{margin:0 0 var(--space-4)}
+.part-h{margin:96px 0 0;padding-bottom:var(--space-2);border-bottom:1px solid var(--line);
+  font-size:.75rem;line-height:1rem;font-weight:600;letter-spacing:.04em;color:var(--ink)}
+.part-h+h2{margin-top:var(--space-8)}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:var(--radius-none);border:1px solid var(--line)}
+figcaption{font-size:.8125rem;line-height:1.25rem;color:var(--ink-muted);margin-top:var(--space-2)}
+.three{list-style:none;padding:0;margin:var(--space-8) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-6)}
+@media (max-width:640px){.three{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}}
+.three li{border-top:1px solid var(--ink);padding-top:var(--space-3);min-width:0}
+.three b{display:block;font-size:.9375rem;line-height:1.5rem;font-weight:700;margin-bottom:var(--space-1)}
+.three span{display:block;font-size:.875rem;line-height:1.375rem;color:var(--ink-muted)}
+ul.plain{margin:0 0 var(--space-4);padding-left:1.2em}
+ul.plain li{margin-bottom:var(--space-2)}
+ul.plain li::marker{color:var(--ink-muted)}
+
+/* steps: a real sequence, numbered in a solid square like the seal */
+.steps{list-style:none;counter-reset:s;padding:0;margin:var(--space-3) 0 0;display:grid;gap:var(--space-6)}
+.steps>li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--space-3)}
+.steps>li::before{content:counter(s);width:28px;height:28px;border-radius:var(--radius-none);background:var(--ink);color:var(--paper);
+  font-family:"Nunito Sans",var(--font-sans);font-weight:700;font-size:13px;line-height:1;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.steps>li>div{min-width:0}
+.steps h3{font-size:.9375rem;line-height:1.5rem;font-weight:700;margin:2px 0 var(--space-1)}
+.steps p{margin:0 0 var(--space-2)}
+code{font-family:var(--font-code);font-size:13px;letter-spacing:0;background:var(--surface-raised);border-radius:var(--radius-sm);padding:1px 5px;overflow-wrap:anywhere}
+.note{background:var(--surface-raised);border-radius:var(--radius-none);padding:var(--space-3) var(--space-4);
+  font-size:.8125rem;line-height:1.25rem;color:var(--ink);margin:var(--space-4) 0}
+.note b{color:var(--ink);font-weight:700}
+
+/* ---- tables */
+.tbl{overflow-x:auto;margin:var(--space-3) 0 var(--space-6);border:1px solid var(--line);border-radius:var(--radius-none);background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:.9375rem;line-height:1.5rem}
+th,td{text-align:left;vertical-align:top;padding:var(--space-3);border-bottom:1px solid var(--line)}
+thead th{font-size:.75rem;line-height:1rem;letter-spacing:.04em;color:var(--ink);font-weight:600;background:var(--surface-raised);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.ops td:first-child{font-weight:700;white-space:nowrap}
+.ops td{min-width:170px}
+.ops td:first-child{min-width:0}
+.icet td:first-child{font-weight:700}
+.icet td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.icet .mark{text-align:center;white-space:nowrap}
+/* phones: each row becomes a small block instead of a sideways-scrolling table */
+@media (max-width:640px){
+  .tbl.stack{overflow:visible}
+  .stack thead{display:none}
+  .stack table,.stack tbody{display:block}
+  .stack tr{display:block;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line)}
+  .stack tr:last-child{border-bottom:0}
+  .stack td{display:block;padding:0;border:0;min-width:0;white-space:normal}
+  .ops td:first-child{margin-bottom:var(--space-1)}
+  .ops td[data-l]{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:var(--space-2);padding-block:2px}
+  .ops td[data-l]::before{content:attr(data-l);font-size:.75rem;line-height:1rem;letter-spacing:.04em;color:var(--ink-muted);font-weight:600;padding-top:.25rem}
+}
+
+
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:var(--space-6);align-items:start;margin:var(--space-3) 0}
+@media (max-width:640px){.split{grid-template-columns:minmax(0,1fr)}}
+dl.faq{margin:0}
+dl.faq dt{font-weight:700;margin-top:var(--space-6)}
+dl.faq dt:first-child{margin-top:0}
+dl.faq dd{margin:var(--space-1) 0 0}
+footer{margin-top:96px;padding-top:var(--space-4);border-top:1px solid var(--line);font-size:.8125rem;line-height:1.25rem;color:var(--ink-muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-3);margin:var(--space-3) 0 var(--space-4)}
+@media (max-width:640px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.four figcaption{margin-top:var(--space-1);color:var(--ink)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin:var(--space-6) 0}
+.steps figure{margin:var(--space-3) 0 var(--space-4)}.steps .four figure{margin:0}
+figure.shot{max-width:520px;margin:var(--space-3) 0 var(--space-6)}
+#place~figure:first-of-type{margin-bottom:var(--space-6)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="目次"><p>目次</p><ol class="toc-list"><li class="part">概要</li><li><a href="#about">はじめに</a></li><li><a href="#env">動作環境</a></li><li class="part">ワールドに置く（購入した方へ）</li><li><a href="#install">導入方法</a></li><li><a href="#place">置く場所と大きさ</a></li><li><a href="#settings">設定</a></li><li><a href="#fine">VRの判定を細かく変える</a></li><li><a href="#sound">音を入れ替える</a></li><li class="part">遊ぶ（ワールドに来た方へ）</li><li><a href="#play">餅つきの流れ</a></li><li><a href="#controls">操作の早見表</a></li><li class="part">困ったとき</li><li><a href="#faq">FAQ</a></li><li><a href="#license">利用規約・サポート</a></li></ol></nav>
+<details class="mbar" id="mbar">
+  <summary aria-label="目次を開く"><span class="k">目次</span><span class="cur" id="mcur">はじめに</span><span class="chev" aria-hidden="true"></span></summary>
+  <nav class="sheet" aria-label="目次"><ol class="toc-list"><li class="part">概要</li><li><a href="#about">はじめに</a></li><li><a href="#env">動作環境</a></li><li class="part">ワールドに置く（購入した方へ）</li><li><a href="#install">導入方法</a></li><li><a href="#place">置く場所と大きさ</a></li><li><a href="#settings">設定</a></li><li><a href="#fine">VRの判定を細かく変える</a></li><li><a href="#sound">音を入れ替える</a></li><li class="part">遊ぶ（ワールドに来た方へ）</li><li><a href="#play">餅つきの流れ</a></li><li><a href="#controls">操作の早見表</a></li><li class="part">困ったとき</li><li><a href="#faq">FAQ</a></li><li><a href="#license">利用規約・サポート</a></li></ol></nav>
+</details>
+<main>
+<p class="logo"><img class="logo-l" src="img/miyaBase-lockup-on-light.png" alt="miyaBase" width="1145" height="408"><img class="logo-d" src="img/miyaBase-lockup-on-dark.png" alt="miyaBase" width="1145" height="408"></p>
+
+<header class="hero" id="about">
+  <p class="tags"><span class="mb-tag mb-tag-solid">v1.0.0</span> <span class="mb-tag">PC専用</span> <span class="mb-tag">VR / DESKTOP</span> <span class="mb-tag">UNITY 2022.3</span></p>
+  <h1>リアル餅つきギミック <span class="light">ガイド</span></h1>
+  <p class="tagline">杵を落とす、餅を返す、また落とす。</p>
+  <p class="lead">杵を振り下ろすと餅がへこみ、持ち上げると餅が杵の先にくっついて伸びます。杵が上がっている間に、もう1人が餅の端をすくって真ん中へ折り返します。2人で1分ほど続けると米粒が消えて、つやのある餅になります。つき上がった餅は板へ運び、伸ばす、ちぎって食べる、鏡餅にして飾るところまで遊べます。VRでもDesktopでも、1人でも遊べます。</p>
+  <p class="stamp small">v1.0.0に対応しています。</p>
+  <div class="route"><p class="small">ワールドに置く方は導入方法から、ワールドで遊ぶ方は餅つきの流れから読んでください。</p>
+  <p class="actions"><a class="mb-btn" href="#install">導入方法を読む</a><a class="mb-btn" href="#play">遊び方を読む</a></p></div>
+  <figure><img src="img/top.jpg" alt="板の上の餅が上へ長く伸びている。奥に、色とりどりの味をつけた餅と、12の味の器、鏡餅、かまどが見える" width="1600" height="1000"></figure>
+  <ul class="three">
+    <li><b>返してから、つく</b><span>返した後の一突きは、返さないときの3倍近く進みます。最初の設定では、返しながらつくと30回でつき上がります。2人なら約50秒です。</span></li>
+    <li><b>米粒が消えていく</b><span>蒸した米は、つくたびに粒がつぶれてまとまり、つくほどになめらかになります。へこみと、折り返した跡も残ります。</span></li>
+    <li><b>食べるところまで遊べる</b><span>餅は約50cmまで伸びて切れます。12の味から選んで4つまで重ね、小皿に取り分けて、みんなで食べられます。</span></li>
+  </ul>
+</header>
+
+<p class="part-h">概要</p>
+<h2 id="env">動作環境</h2>
+<ul class="plain">
+  <li>VRChatのPC版（Windows）専用です。Quest・Android・iOSでは動きません。</li>
+  <li>Unity 2022.3.22f1と、VRChat SDK - Worlds 3.10.0以降が必要です。3.10.0と3.10.7で確認しています。</li>
+  <li>ほかのアセットを入れる必要はありません。lilToonやVRC Light Volumesが入っていないプロジェクトでも使えます。</li>
+  <li>操作はVRとDesktopの両方に対応しています。</li>
+</ul>
+
+<p class="part-h">ワールドに置く（購入した方へ）</p>
+<h2 id="install">導入方法</h2>
+<ol class="steps">
+<li><div><h3>ワールドのプロジェクトを開く</h3><p>VCCで、ワールドのプロジェクトを開きます。新しく作る場合は、VCCの「World」テンプレートから作ってください。SDKが3.10.0より古いときは、先にVCCで更新します。</p></div></li>
+<li><div><h3>unitypackageをインポートする</h3><p>ダウンロードした .unitypackage をUnityのProjectウィンドウへドラッグし、すべてにチェックが入ったままImportを押します。</p></div></li>
+<li><div><h3>セットを置く</h3><p><code>Assets/miyaBase/MochiPounding/Prefabs</code> の <code>miyaBase_MochiSet</code> を、シーンの床の上へドラッグします。臼、杵2本、かまど、手水、台、味の器、小皿、三方が、1つのプレハブに入っています。高さは、セットのPositionのYを床に合わせてください。</p><figure><img src="img/set.jpg" alt="セットの全体。むしろの上に臼、奥に手水とかまど、右の台に板と味の器と鏡餅、台の手前に杵が2本立てかけてある" width="1440" height="1208" loading="lazy"></figure></div></li>
+<li><div><h3>明るさを合わせる</h3><p>ライトをベイクしているワールドでは、セットのまわりにLight Probeを置いてください。置いていないと、道具と餅だけ、まわりと明るさが合わないことがあります。</p></div></li>
+<li><div><h3>アップロードして試す</h3><p>Build &amp; Publishでアップロードします。せいろを押すと米が臼に入り、杵でつくと餅がへこむことを確かめたら、導入は完了です。</p><p>SDK 3.10.7では、アップロードの前にAI Usageを選ぶ必要があります。このギミックは、モデル・テクスチャ・音もスクリプトも、生成AIを使って作っています。AI AssetsとAI Codeの両方を選んでください。</p></div></li>
+</ol>
+
+<h2 id="place">置く場所と大きさ</h2>
+<p>約3m四方の平らな床に置きます。つき手は臼の手前、返し手は手水の側に立ちます。</p>
+<figure><img src="img/place.jpg" alt="上から見た配置。3m四方の中に、かまど、手水、臼、台、杵がある。つき手は臼の手前、返し手は臼の左に立つ" width="1200" height="1200" loading="lazy"></figure>
+<ul class="plain">
+  <li>向きは、RotationのYだけを回してください。傾けて置くと、餅や手の判定がずれます。</li>
+  <li>背の低いアバターが多いワールドでは、ScaleのX・Y・Zを同じ数で小さくできます。杵の速さや手の距離の判定も、同じ割合で小さくなります。</li>
+  <li>2セット置いても、つき具合や餅の数は別々に進みます。小皿にのせられるのは、同じセットの餅だけです。</li>
+  <li>セットを丸ごとStaticにすると、VRChatの中で杵や餅が動きません。動く部品にStaticが付いているときは、Inspectorに赤い知らせが出ます。「動く部品の Static を外す」を押してください。</li>
+  <li>使わない部品は、消さずに、Inspectorのいちばん上にある名前の左のチェックを外してください。消すと、VRChatの中でセットが止まることがあります。つく回数の札、臼の下の台、味、小皿は、設定から外せます。</li>
+</ul>
+
+<h2 id="settings">設定</h2>
+<p>置いた <code>miyaBase_MochiSet</code> を選ぶと、Inspectorに設定が出ます。</p>
+<figure class=shot><img src="img/settings.png" alt="Inspectorの設定。つき上がるまでの回数、米をつく回数、臼の高さ、味、鏡餅、小皿、音の項目が日本語で並んでいる" width="820" height="1105" loading="lazy"></figure>
+<div class="tbl stack"><table class="ops">
+  <thead><tr><th scope="col">項目</th><th scope="col">内容</th></tr></thead>
+  <tbody>
+    <tr><td>つき上がるまでの回数</td><td>最初は30回です。3〜100回から選べます。返しながらついたときの回数で、返さずにつくだけだと約2.4倍かかります。かかる時間の目安が、すぐ下に出ます。</td></tr>
+    <tr><td>回数を変える札を置く</td><td>チェックが入っていると、台の上に「つく回数」の札が出ます。遊ぶ人が札を押すたびに、10・20・30・50・100回と変わります。</td></tr>
+    <tr><td>米をつく回数</td><td>返せるようになるまでに、米をつく回数です。最初は5回で、1〜10回から選べます。つき上がるまでの回数に入り、その3分の1より多くはなりません。</td></tr>
+    <tr><td>手をつかれる演出</td><td>返している手に杵が落ちると星が出て、その一突きを数えません。チェックを外すと、手があってもそのまま進みます。</td></tr>
+    <tr><td>臼の下の台（cm）</td><td>0〜20cmの台を入れて、臼を高くします。座ったまま遊ぶ人や、背の高いアバターが多いときに使います。</td></tr>
+    <tr><td>ワールドの中でも変えられる</td><td>チェックが入っていると、遊ぶ人が臼の高さを変えられます。</td></tr>
+    <tr><td>1つの餅に重ねられる数</td><td>1つの餅に付けられる味の数です。最初は4つです。1にすると重ならず、別の器に入れるたびに、味が入れ替わります。</td></tr>
+    <tr><td>並べる味</td><td>台に並べる味を選びます。チェックを外すと、その味の器が台から消えます。器の場所を変えるときは、Hierarchyで <code>Table</code> → <code>Tastes</code> の中の <code>Taste_◯◯</code> を動かしてください。</td></tr>
+    <tr><td>小皿の枚数</td><td>台の角に重ねておく小皿の枚数です。最初は5枚で、0〜5枚から選べます。1枚に、餅が3つまでのります。</td></tr>
+    <tr><td>重ねられる段の数</td><td>鏡餅を何段まで重ねられるかです。最初は12段で、2〜24段から選べます。1回分の餅は12個なので、13段からは次の回の餅で積みます。</td></tr>
+    <tr><td>音の大きさ</td><td>すべての音の大きさです。0にすると鳴りません。</td></tr>
+    <tr><td>かまどの火の音</td><td>火の音だけの大きさです。0にすると鳴りません。</td></tr>
+  </tbody>
+</table></div>
+<div class="pair"><figure><img src="img/height1.jpg" alt="台のない臼" width="760" height="950" loading="lazy"></figure><figure><img src="img/height2.jpg" alt="高さ20cmの台に載せた臼" width="760" height="950" loading="lazy"></figure></div>
+
+<h2 id="fine">VRの判定を細かく変える</h2>
+<p>設定の下のほうにある「VRの判定（細かい調整）」を開くと、VRで遊ぶ人の手の動きの判定を変えられます。最初の数字のままで遊べるので、つきにくい、つかみにくいと感じたときに使ってください。変えられるのはUnityの中だけで、ワールドに来た人には見えません。</p>
+<figure class=shot><img src="img/settings_vr.png" alt="VRの判定。つくと数える速さ、つく前に持ち上げる高さ、返すときにすくう高さ、寄せる長さ、板の餅をつまむ距離、ちぎった餅をつかむ距離、小皿の縁をつかむ距離、かじる口までの距離、杵の柄の傾きが並んでいる" width="820" height="488" loading="lazy"></figure>
+<div class="tbl stack"><table class="ops">
+  <thead><tr><th scope="col">項目</th><th scope="col">内容</th></tr></thead>
+  <tbody>
+    <tr><td>つくと数える速さ（m/秒）</td><td>杵の先がこれより速く落ちると、1回と数えます。軽く振っても数えたいときは、小さくしてください。</td></tr>
+    <tr><td>つく前に持ち上げる高さ（cm）</td><td>杵をこの高さまで上げると、次の1回を数えます。小さく振っても数えたいときは、小さくしてください。</td></tr>
+    <tr><td>返すときにすくう高さ（cm）</td><td>餅の端に指先を入れて、これだけすくい上げると、餅が折り返ります。</td></tr>
+    <tr><td>返すときに寄せる長さ（cm）</td><td>すくい上げなくても、指先を真ん中へこれだけ動かすと、餅が折り返ります。</td></tr>
+    <tr><td>板の餅をつまむ距離（cm）</td><td>指先が、板の大きい餅の表面からこの距離まで近づくと、つまめます。</td></tr>
+    <tr><td>ちぎった餅をつかむ距離（cm）</td><td>指先が、ちぎった餅の真ん中からこの距離まで近づくと、つかめます。つかめるのは、いちばん近い1つだけです。</td></tr>
+    <tr><td>小皿の縁をつかむ距離（cm）</td><td>指先が、小皿の縁からこの距離まで近づくと、皿をつかめます。皿の餅のほうが指先に近いときは、餅をつかみます。</td></tr>
+    <tr><td>かじる口までの距離（cm）</td><td>持った餅が口からこの距離まで近づくと、かじります。ほかの人に食べさせるときは、1cm遠くてもかじります。</td></tr>
+    <tr><td>杵の柄の傾き（度）</td><td>握った杵の柄が、こぶしの真上から前へ倒れる角度です。大きくすると、杵の頭が前へ出ます。</td></tr>
+  </tbody>
+</table></div>
+<p>「最初の数字に戻す」を押すと、9つとも元に戻ります。距離と速さは、セットのScaleに合わせて同じ割合で小さくなります。口までの距離だけは、アバターの大きさに合わせます。</p>
+
+<h2 id="sound">音を入れ替える</h2>
+<p>設定の「音を入れ替える・かけ声を入れる」を押すと、音の一覧が開きます。変えたい音の欄に、自分のAudioClipを入れてください。1つの欄に何本か入れると、鳴るたびにちがう音になります。空にした欄は鳴りません。</p>
+<p>一覧のいちばん下は、かけ声の欄です。「つき手（つくたび）」「返し手（返すたび）」「つき上がったとき」の3つがあり、最初は空です。「よいしょ」「はい」のような声を入れると、つくたび、返すたびに鳴ります。</p>
+
+<p class="part-h">遊ぶ（ワールドに来た方へ）</p>
+<h2 id="play">餅つきの流れ</h2>
+<ol class="steps">
+<li><div><h3>せいろを押して、米を入れる</h3><p>かまどの上のせいろを押すと、蒸したもち米が臼に入ります。</p></div></li>
+<li><div><h3>米をつく</h3><p>杵の柄をつかんで持ちます。VRでは、つかんだ所を握ります。もう片方の手を柄に添えると、両手で持てます。米が臼に入ったら、そのままつきます。つくたびに粒がつぶれてまとまり、5回つくと、返せるようになります。杵は2本あるので、2人で交互についても進みます。</p></div></li>
+<li><div><h3>つく、返す</h3><p>1人が杵でつき、杵が上がっている間に、もう1人が餅の端を真ん中へ折り返します。返してからつくと、返さないときの3倍近く進みます。</p><div class="four"><figure><img src="img/flow1.jpg" alt="杵が餅に当たっている" width="600" height="475" loading="lazy"><figcaption>つく</figcaption></figure><figure><img src="img/flow2.jpg" alt="杵が上がり、手が餅の端に入る" width="600" height="475" loading="lazy"><figcaption>空いた手を入れる</figcaption></figure><figure><img src="img/flow3.jpg" alt="手が餅の端を真ん中へ折っている" width="600" height="475" loading="lazy"><figcaption>端を折り返す</figcaption></figure><figure><img src="img/flow4.jpg" alt="手が離れて、杵が落ちてくる" width="600" height="475" loading="lazy"><figcaption>また、つく</figcaption></figure></div><p>返している手に杵が落ちると星が出て、その一突きは数えません。手が離れてからついてください。交互に4回続くと、つく音が明るくなり、湯気が増えます。</p><p>1人のときは、つくだけでも進みます。</p><div class="four"><figure><img src="img/grow1.jpg" alt="米粒の見える山" width="600" height="475" loading="lazy"><figcaption>蒸したもち米</figcaption></figure><figure><img src="img/grow2.jpg" alt="粒がつぶれてまとまっている" width="600" height="475" loading="lazy"><figcaption>米がまとまった後</figcaption></figure><figure><img src="img/grow3.jpg" alt="表面がざらざらで、折り返した跡がある" width="600" height="475" loading="lazy"><figcaption>つく途中</figcaption></figure><figure><img src="img/grow4.jpg" alt="なめらかで白い餅" width="600" height="475" loading="lazy"><figcaption>つき上がり</figcaption></figure></div></div></li>
+<li><div><h3>板へ運ぶ</h3><p>つやが出たら、つき上がりです。臼の餅をすくい上げ、台の板の上まで運ぶと、板に落ちます。Desktopでは、餅をクリックすると自動で運ばれます。</p></div></li>
+<li><div><h3>伸ばす、ちぎる</h3><p>板の餅をつまんで引くと、伸びて細くなります。途中で離すと縮んで戻ります。約50cmまで伸ばすと切れて、小さい餅が手に残ります。1回分で12個取れます。</p></div></li>
+<li><div><h3>味をつけて食べる</h3><p>餅を器に入れると、その味がつきます。きな粉、あんこ、磯辺、大根おろし、ずんだ、黒ごま、みたらし、いちご、抹茶、チョコ、くるみ、納豆の12種類です。Desktopでは、器を見ると味の名前が出ます。</p><figure><img src="img/taste.jpg" alt="板の上に並んだ12の味の餅と、奥の12の器" width="1440" height="1440" loading="lazy"></figure><p>味のついた餅を別の器に入れると、前の味の上に重なります。重ねられるのは4つまでです。5つ目をつけると、最初の味は残り、2番目につけた味が外れます。</p><figure><img src="img/layers.jpg" alt="味を重ねた9つの餅。あんこの上のきな粉、抹茶の上のあんこといちご、みたらしの上の海苔など" width="1440" height="1440" loading="lazy"></figure><p>口元へ運ぶと、3口で食べ終わります。ほかの人の口元へ運ぶと、食べさせることができます。手から手へ渡すときは、受け取る人が餅をつかんでください。</p><div class="four"><figure><img src="img/eat1.jpg" alt="口と手の間で餅が伸びている" width="600" height="475" loading="lazy"><figcaption>1口目</figcaption></figure><figure><img src="img/eat2.jpg" alt="餅が小さくなっている" width="600" height="475" loading="lazy"><figcaption>2口目</figcaption></figure><figure><img src="img/eat3.jpg" alt="最後の一口" width="600" height="475" loading="lazy"><figcaption>3口目</figcaption></figure><figure><img src="img/eat4.jpg" alt="ほかの人の手から食べている" width="600" height="475" loading="lazy"><figcaption>食べさせる</figcaption></figure></div></div></li>
+<li><div><h3>小皿に取り分ける</h3><p>台の手前の角に重ねた小皿の縁をつまむと、いちばん上の1枚が取れます。皿の上で餅を離すと、1枚に3つまでのります。</p><div class="four"><figure><img src="img/dish1.jpg" alt="重ねた皿の、いちばん上の縁をつまんで持ち上げている" width="600" height="475" loading="lazy"><figcaption>皿を取る</figcaption></figure><figure><img src="img/dish2.jpg" alt="左手の皿の上へ、右手で餅を運んでいる" width="600" height="475" loading="lazy"><figcaption>餅をのせる</figcaption></figure><figure><img src="img/dish3.jpg" alt="餅をのせた皿を、2人の手で受け渡している" width="600" height="475" loading="lazy"><figcaption>手渡す</figcaption></figure><figure><img src="img/dish4.jpg" alt="床に置いた皿から、餅をつまんでいる" width="600" height="475" loading="lazy"><figcaption>置いて食べる</figcaption></figure></div><p>皿を持って動くと、のせた餅も一緒に動きます。手を傾けても皿は水平のままで、餅は落ちません。皿ごと渡すことも、皿を差し出して餅をつまんでもらうこともできます。</p><p>皿を持ったまま、食べることもできます。VRでは、もう片方の手で皿の餅をつまんで、口元へ運びます。Desktopでは、クリックするたびに、皿の餅を1口食べます。板に置いた餅や、ほかの皿の餅を見てクリックすると、食べずに、その餅を自分の皿に取ります。</p><figure><img src="img/plates.jpg" alt="のし板の上に、餅を3つずつのせた紺の小皿が4枚並んでいる。奥に12の味の器と鏡餅" width="1440" height="1080" loading="lazy"></figure><p>皿は、好きな所に置けます。のし板でも、床でも、ワールドの机でも、離した所の真下に、そのまま置かれます。器やほかの皿と重なる所で離したときは、すぐ横の空いた所へ寄ります。空の皿を、重ねた皿の上で離すと、重なります。VRで胸の高さなどから離すと、少し浮いてから落ちるので、手渡しで早く離しても受け取れます。</p><p>皿の餅は、次の餅をつき始めても残ります。次の回も、餅は12個取れます。板の真ん中に置いた皿は、次の餅を板へ運んでくると、自分で横へよけます。</p></div></li>
+<li><div><h3>鏡餅にする</h3><p>味もかじった跡もない餅を、三方の上で離すと1段目になります。続けて置くたびに、上へ重なります。2段から、いちばん上に橙を乗せられます。</p><figure><img src="img/kagami.jpg" alt="三方に2段の餅と橙を重ねた鏡餅。左に、重ねた小皿とつく回数の札がある" width="1440" height="1080" loading="lazy"></figure><p>最初の設定では、12段まで積めます。橙を乗せた後に餅を足すと、橙は横へよけて、新しい段の上に戻ります。餅を食べ切って最初に戻っても鏡餅は残り、次の回の餅で続きを積めます。</p><div class="four"><figure><img src="img/tower1.jpg" alt="3段の鏡餅に橙が乗っている" width="600" height="475" loading="lazy"><figcaption>3段</figcaption></figure><figure><img src="img/tower2.jpg" alt="5段の鏡餅に橙が乗っている" width="600" height="475" loading="lazy"><figcaption>5段</figcaption></figure><figure><img src="img/tower3.jpg" alt="8段の鏡餅に橙が乗っている" width="600" height="475" loading="lazy"><figcaption>8段</figcaption></figure><figure><img src="img/tower4.jpg" alt="塔のように高い12段の鏡餅に橙が乗っている" width="600" height="475" loading="lazy"><figcaption>12段</figcaption></figure></div></div></li>
+<li><div><h3>最初に戻す</h3><p>板と手の餅がなくなると、自動で最初に戻ります。小皿の餅と鏡餅は残ります。途中でやめるときは、三方の奥にある「片づけ」の札を押してください。1回目で臼と板の餅、2回目で小皿と、皿や手に残った餅、3回目で鏡餅が片づきます。</p></div></li>
+</ol>
+
+<h2 id="controls">操作の早見表</h2>
+<p>Desktopでは、クリックで持ち、右クリックで離します。</p>
+<div class="tbl stack"><table class="ops">
+  <thead><tr><th scope="col">したいこと</th><th scope="col">Desktop</th><th scope="col">VR</th></tr></thead>
+  <tbody>
+    <tr><td>米を入れる</td><td colspan="2" data-l="共通">せいろを押す</td></tr>
+    <tr><td>杵を持つ</td><td data-l="Desktop">杵をクリック</td><td data-l="VR">柄をつかむ。もう片方の手を柄に添えると、両手で持てる</td></tr>
+    <tr><td>つく</td><td data-l="Desktop">杵を持ってクリック</td><td data-l="VR">杵を15cm以上持ち上げてから、振り下ろす</td></tr>
+    <tr><td>返す</td><td data-l="Desktop">何も持たずに、餅をクリック</td><td data-l="VR">空いた手の指先を餅の端に入れて、すくい上げる</td></tr>
+    <tr><td>板へ運ぶ</td><td data-l="Desktop">何も持たずに、つき上がった餅をクリック</td><td data-l="VR">つき上がった餅をすくい上げて、板の上まで運ぶ</td></tr>
+    <tr><td>伸ばす、ちぎる</td><td data-l="Desktop">板の餅をクリックしてつまみ、そのまま横か上を向く。後ろへ下がっても、クリックを続けても伸びる</td><td data-l="VR">板の餅に指先で触れてつかみ、引く</td></tr>
+    <tr><td>味をつける</td><td data-l="Desktop">餅を持って、器を見てクリック</td><td data-l="VR">餅を器に入れる</td></tr>
+    <tr><td>味を重ねる</td><td data-l="Desktop">味のついた餅を持って、別の器を見てクリック</td><td data-l="VR">味のついた餅を、別の器の中身に触れるまで入れる</td></tr>
+    <tr><td>食べる</td><td data-l="Desktop">餅を持ってクリック。3回で食べ終わる</td><td data-l="VR">餅を口元へ運ぶ。3回で食べ終わる</td></tr>
+    <tr><td>食べさせる</td><td data-l="Desktop">餅を持って、相手の顔の前まで近づいてクリック</td><td data-l="VR">餅を相手の口元へ運ぶ</td></tr>
+    <tr><td>小皿を取る</td><td data-l="Desktop">重ねた皿をクリック</td><td data-l="VR">皿の縁をつまむ</td></tr>
+    <tr><td>小皿に餅をのせる</td><td data-l="Desktop">餅を持って、皿を見てクリック。皿を持って餅を見て、クリックしてものせられる</td><td data-l="VR">皿の上で餅を離す</td></tr>
+    <tr><td>小皿の餅を食べる</td><td data-l="Desktop">皿を持って、ほかの餅のない所を見てクリック。3回で1つ食べ終わる</td><td data-l="VR">皿を持っていない手で餅をつまみ、口元へ運ぶ</td></tr>
+    <tr><td>小皿を置く</td><td data-l="Desktop">置きたい所を見て、右クリックで離す</td><td data-l="VR">置きたい所の上で離す</td></tr>
+    <tr><td>鏡餅にする、段を重ねる</td><td data-l="Desktop">餅を持って、三方か鏡餅を見てクリック</td><td data-l="VR">三方の上で餅を離す</td></tr>
+    <tr><td>橙を乗せる</td><td data-l="Desktop">三方の横の橙を持ち、鏡餅を見てクリック</td><td data-l="VR">三方の横の橙を持ち、鏡餅の上で離す</td></tr>
+    <tr><td>臼を高くする</td><td colspan="2" data-l="共通">臼の下のほうを押す。押すたびに5cmずつ上がり、20cmの次は0に戻る</td></tr>
+    <tr><td>つく回数を変える</td><td colspan="2" data-l="共通">「つく回数」の札を押す。押すたびに、10・20・30・50・100回と変わる</td></tr>
+    <tr><td>片づける</td><td colspan="2" data-l="共通">「片づけ」の札を押す。1回目で臼と板の餅、2回目で小皿、3回目で鏡餅が片づく</td></tr>
+  </tbody>
+</table></div>
+
+<p class="part-h">困ったとき</p>
+<h2 id="faq">FAQ</h2>
+<dl class="faq">
+  <dt>VRで杵をつかめない</dt>
+  <dd>VRでは、柄だけをつかめます。頭（餅をつく太い所）ではなく、柄に手を近づけてつかんでください。</dd>
+  <dt>つき上がるまでが長い、短い</dt>
+  <dd>台の上の「つく回数」の札を押すと、10回から100回まで変えられます。つき始めた後でも変えられます。</dd>
+  <dt>VRで杵を振っても進まない</dt>
+  <dd>次につくまでに、杵を15cm以上持ち上げてください。軽く触れたときと、臼の縁に当たったときは数えません。</dd>
+  <dt>VRで餅を返せない</dt>
+  <dd>杵や餅を持っていない手で、指先を餅の端に入れてから、すくい上げてください。米のうちは、まだ返せません。5回つくとまとまって、返せるようになります。1回返したら、次につかれるまで返せません。</dd>
+  <dt>座ったままだと、餅に手が届かない</dt>
+  <dd>臼の下のほうを押すと、5cmずつ高くなります。だれかが杵を持っている間は変えられません。</dd>
+  <dt>VRで、置いた餅をつかめない</dt>
+  <dd>つかめるのは、指先にいちばん近い餅1つだけです。指先を、つかみたい餅から10cm以内に近づけてください。この距離は、設定の「ちぎった餅をつかむ距離」で変えられます。</dd>
+  <dt>VRで、小皿をつかもうとすると、餅をつかんでしまう</dt>
+  <dd>指先に近いほうをつかみます。皿を持つときは、横から縁に指先を近づけてください。上から手を出すと、餅をつかみます。</dd>
+  <dt>小皿が、机をすり抜けて床に落ちる</dt>
+  <dd>皿は、Collider（当たり判定）のある物の上に置けます。ワールドを作る方は、皿を置きたい机にColliderを付けてください。人が通り抜けられる物の上に置けるようにしたいときは、ColliderのレイヤーをWalkthroughにします。</dd>
+  <dt>小皿が、離した所に置かれない</dt>
+  <dd>30度より急な坂では、平らな所まで滑り下ります。階段に、見えない坂のColliderを重ねているワールドでは、坂のレイヤーをIgnore Raycastにすると、段の上に置けます。4m下までに床がない所や、となりに置いたセットの台の上で離すと、自分の台へ戻ります。家具と壁のすき間のように、皿より細い所の上で離すと、すぐ横の家具の上にのります。人が動かせる物の上にも置けますが、その物を動かすと、皿は下へ落ちます。</dd>
+  <dt>Desktopで、皿の餅を食べられない</dt>
+  <dd>「皿に取る」か「皿がいっぱい」と出ているときは、画面の真ん中の近くに、ほかの餅があります。餅のない所を見て、「皿の餅を食べる」に変わってから、クリックしてください。</dd>
+  <dt>Desktopで、椅子や札をクリックすると、餅を食べてしまう</dt>
+  <dd>餅や、餅をのせた皿を持っている間のクリックは、食べる操作になります。椅子や札は、右クリックで手を空けてから、クリックしてください。皿は、見ている所に置かれます。椅子の上に置かないように、床や机を見て離してください。</dd>
+  <dt>VRで、味が重ならない</dt>
+  <dd>味のついた餅は、器の中身に触れるまで下げてください。器の上を通っただけで付かないように、1つ目の味より深く入れる作りにしています。いちばん上と同じ味は重なりません。</dd>
+  <dt>三方に置いても、鏡餅にならない</dt>
+  <dd>味をつけた餅と、かじった餅は鏡餅になりません。板からちぎったままの餅を、三方の上で離してください。設定した段の数まで積んであるときも、餅は板へ戻ります。</dd>
+  <dt>VRChatの中で、杵や餅が動かない</dt>
+  <dd>セットにStaticが付いています。Inspectorの「動く部品の Static を外す」を押して、アップロードし直してください。</dd>
+  <dt>道具と餅だけ、暗く見える</dt>
+  <dd>セットのまわりにLight Probeを置いて、ライトをベイクし直してください。</dd>
+  <dt>音がしない</dt>
+  <dd>設定の「音の大きさ」が0になっていないか確認してください。</dd>
+</dl>
+
+<h2 id="license">利用規約・サポート</h2>
+<p>VN3ライセンスに準じます（ショップ共通）。ワールドへの組み込み、改変は自由です。素材そのものの再配布はできません。規約の全文は、商品ページの利用規約PDFにあります。</p>
+<p>餅をかじる音は、CC0（自由に使える）の録音「<a href="https://freesound.org/people/unfa/sounds/245645/">Cartoon Pop (Clean)</a>」（unfa、Freesound）を整えて使っています。ほかの音は、すべて自作です。</p>
+<p>不具合の報告は、BOOTHのメッセージから受け付けています。Unityのバージョン、SDKのバージョン、VRかDesktopか、起きたことと手順を添えてください。</p>
+<footer>miyaBase　リアル餅つきギミック ガイド（v1.0.0）</footer>
+</main>
+</div>
+<script>
+(function(){
+  // where am I: the section at the top of the screen is marked in the contents and named in the phone bar
+  var mbar=document.getElementById('mbar'),mcur=document.getElementById('mcur');
+  var links=[].slice.call(document.querySelectorAll('.toc-list a'));
+  var ids=[];links.forEach(function(a){var id=a.getAttribute('href').slice(1);if(ids.indexOf(id)<0)ids.push(id);});
+  var heads=ids.map(function(id){return document.getElementById(id);}).filter(Boolean);
+  var current='',ticking=false;
+  function update(){
+    ticking=false;
+    var line=window.innerHeight*0.4,id=heads.length?heads[0].id:'';
+    for(var i=0;i<heads.length;i++){ if(heads[i].getBoundingClientRect().top<=line) id=heads[i].id; else break; }
+    if(id===current) return;
+    current=id;
+    links.forEach(function(a){ if(a.getAttribute('href')==='#'+id) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
+    var a=document.querySelector('.toc-list a[href="#'+id+'"]'); if(a&&mcur) mcur.textContent=a.textContent;
+  }
+  window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(update); } },{passive:true});
+  window.addEventListener('resize',update);
+  update();
+  // phone: choosing a section closes the list
+  if(mbar) mbar.addEventListener('click',function(e){ if(e.target.closest('a')) mbar.open=false; });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&mbar&&mbar.open){ mbar.open=false; mbar.querySelector('summary').focus(); } });
+})();
+</script>
+</body>
+</html>
